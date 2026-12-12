@@ -1,8 +1,8 @@
 require 'lib.sampfuncs'
 require 'lib.moonloader'
-local script_version = 120 --[[ Используется для автообновления, во избежание проблем 
+local script_version = 121 --[[ Используется для автообновления, во избежание проблем 
 с получением новых обновлений, рекомендуется не изменять. В случае их появления измените значение на "1" ]]
-local text_version = '2.0' -- версия для вывода в окне настроек, не изменять
+local text_version = '2.1' -- версия для вывода в окне настроек, не изменять
 local dlstatus = require('moonloader').download_status
 sw, sh = getScreenResolution()
 
@@ -593,9 +593,6 @@ local t_libs = {
     {getWorkingDirectory()..'/lib/fontawesome-webfont.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1oyC4nVhejdlSgOT-ojLxlgRkWrQFh4Pm'},
     {script_directory..'/fonts/BAHNSCHRIFT_LIGHT.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=17SX8dyh-a3kUzx7Fg_qTBoAGQockzrtH'},
     {script_directory..'/fonts/BAHNSCHRIFT_REGULAR.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1xQCFopg4zy2RY5M0e5Xw1TgM0KOWAe-b'},
-    {getFolderPath(0x14)..'/BAHNSCHRIFT.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=14WsRA9uci0VD_G0TM-mqhf9nf3aW9Uof'},
-    {getFolderPath(0x14)..'/12002.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1Ue_d67CYCZ_1xplww4in1SjPtCnokqB8'},
-    {getFolderPath(0x14)..'/10089.ttf', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1HQGrZO5MGeTnAFB1y-HgXWECtGUEsEfb'},
 }
 
 if mainIni.config.autolib_download then
@@ -1674,6 +1671,8 @@ function ICA_UI.pageAbout(colW)
 
     U.card('news', 'Что нового', x3, 0, colW, ch, function()
         local items = {
+            '#Версия 2.1',
+            'Скрипт больше не устанавливает шрифты в систему при автоскачивании файлов, внешний вид шрифтов не меняется.',
             '#Версия 2.0 - Глобальное обновление',
             'Полностью новое оформление меню: боковая панель, карточки и переключатели, без картинок.',
             'Раздел «Оформление»: готовые темы, цвета меню, закрепление и положение окна, скругление углов.',
@@ -2657,12 +2656,18 @@ local function updWait(flag, sec)
 end
 
 local function updDownload(url, path, sec)
-    pcall(os.remove, path)
-    local flag = {done = false}
-    downloadUrlToFile(url .. '?t=' .. os.time(), path, function(id, status)
-        if status == dlstatus.STATUS_ENDDOWNLOADDATA then flag.done = true end
-    end)
-    return updWait(flag, sec) and doesFileExist(path)
+    -- две попытки: сначала с меткой времени (чтобы обойти кэш), затем по чистому адресу
+    for attempt = 1, 2 do
+        pcall(os.remove, path)
+        local flag = {done = false}
+        local full = (attempt == 1) and (url .. '?t=' .. os.time()) or url
+        downloadUrlToFile(full, path, function(id, status)
+            if status == dlstatus.STATUS_ENDDOWNLOADDATA then flag.done = true end
+        end)
+        if updWait(flag, sec) and doesFileExist(path) then return true end
+    end
+    print('[ICA] update: не удалось скачать ' .. url)
+    return false
 end
 
 local function updRead(path)
@@ -2685,7 +2690,10 @@ function ICA_UPD.check(manual)
     local npath = script_directory .. '/update_new.tmp'
     local ok, err = pcall(function()
         if not updDownload(UPDATE_URL .. 'version.txt', vpath, 20) then
-            if manual then scriptMessage('Не удалось проверить обновление: нет связи с сервером.') end
+            if manual then
+                scriptMessage('Не удалось скачать ' .. UPDATE_URL .. 'version.txt')
+                scriptMessage('Проверьте, что этот адрес открывается в браузере и показывает число.')
+            end
             return
         end
         local remote = tonumber((updRead(vpath) or ''):match('%d+'))
