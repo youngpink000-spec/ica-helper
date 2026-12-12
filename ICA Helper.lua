@@ -1,8 +1,8 @@
 require 'lib.sampfuncs'
 require 'lib.moonloader'
-local script_version = 121 --[[ Используется для автообновления, во избежание проблем 
+local script_version = 122 --[[ Используется для автообновления, во избежание проблем 
 с получением новых обновлений, рекомендуется не изменять. В случае их появления измените значение на "1" ]]
-local text_version = '2.1' -- версия для вывода в окне настроек, не изменять
+local text_version = '2.2' -- версия для вывода в окне настроек, не изменять
 local dlstatus = require('moonloader').download_status
 sw, sh = getScreenResolution()
 
@@ -583,7 +583,6 @@ local t_libs = {
     {getWorkingDirectory()..'/lib/mimgui/init.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1zx1tCzp5fccyipVFABMtAwWfRfBYjL-I'},
     {getWorkingDirectory()..'/lib/mimgui_addons.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1FFecIy2jmqYY2Nv_AMQ-CMuTvuUzq8gy'},
     {getWorkingDirectory()..'/lib/screenshot.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=19JbXWeHDC4lJSWfRfG0-v6_yZd4bAmd_'},
-    {getGameDirectory()..'/Screenshot.asi', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1mPibeVPF7PABkbjw9TqUPxCTkN-JTtvc'},
     {getWorkingDirectory()..'/lib/asyncoperations.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1Ys_G4ZCbWHIa64Km59nYdqwJ0EoqaZFv'},
     {getWorkingDirectory()..'/lib/handlers.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=10Jm-3gcEIn3y_LKxIruIVrsDwz7D0XOp'},
     {getWorkingDirectory()..'/lib/util.lua', 'https://drive.google.com/uc?export=download&confirm=no_antivirus&id=1YXXcxaEOkgeW0_DP8nS4CKReZ_9BXAIB'},
@@ -1671,6 +1670,8 @@ function ICA_UI.pageAbout(colW)
 
     U.card('news', 'Что нового', x3, 0, colW, ch, function()
         local items = {
+            '#Версия 2.2',
+            'Скрипт больше не скачивает плагин Screenshot.asi: он мог вызывать вылеты игры. Встроенный способ скриншотов работает, только если этот файл уже лежит в папке игры, иначе используется сочетание клавиш из макросов.',
             '#Версия 2.1',
             'Скрипт больше не устанавливает шрифты в систему при автоскачивании файлов, внешний вид шрифтов не меняется.',
             '#Версия 2.0 - Глобальное обновление',
@@ -4025,7 +4026,7 @@ end
 
 function makeScreen(tag)
     if not tag then tag = '' end
-    if mainIni.config.screen_type then -- Используя модуль
+    if mainIni.config.screen_type and screenshot and doesFileExist(getGameDirectory()..'/Screenshot.asi') then -- Используя модуль
         lua_thread.create(function ()
             wait(250)
             local filePath = screenshot.getUserDirectoryPath()..'/SAMP/screens'
