@@ -2646,6 +2646,7 @@ end
 -- В этой папке должны лежать два файла: version.txt (число, как script_version) и ICA_Helper.lua.
 -- Пока адрес пустой, обновления отключены.
 local UPDATE_URL = 'https://raw.githubusercontent.com/youngpink000-spec/ica-helper/refs/heads/main/'
+local UPDATE_FILE = 'ICA%20Helper.lua' -- имя файла скрипта в репозитории (пробел записывается как %20)
 
 ICA_UPD = {busy = false}
 
@@ -2697,7 +2698,7 @@ function ICA_UPD.check(manual)
             return
         end
         scriptMessage('Найдено обновление скрипта, скачиваю...')
-        if not updDownload(UPDATE_URL .. 'ICA_Helper.lua', npath, 60) then
+        if not updDownload(UPDATE_URL .. UPDATE_FILE, npath, 60) then
             scriptMessage('Не удалось скачать обновление, попробуйте позже.')
             return
         end
