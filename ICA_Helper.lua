@@ -2645,7 +2645,7 @@ end
 -- 'https://raw.githubusercontent.com/ВАШ_ЛОГИН/ВАШ_РЕПОЗИТОРИЙ/main/'
 -- В этой папке должны лежать два файла: version.txt (число, как script_version) и ICA_Helper.lua.
 -- Пока адрес пустой, обновления отключены.
-local UPDATE_URL = ''
+local UPDATE_URL = 'https://raw.githubusercontent.com/youngpink000-spec/ica-helper/refs/heads/main/'
 
 ICA_UPD = {busy = false}
 
